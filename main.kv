@@ -1,0 +1,36 @@
+<OutputView>:
+	orientation: "vertical"
+	padding: 24
+    spacing: 16
+    
+    Label:
+    	id: model
+    	text: root.model_name
+        font_size: "15sp"
+        halign: "center"
+        valign: "middle"
+        text_size: self.width, None
+        
+    Label:
+    	id: shutters
+    	text: root.shutter_output
+        font_size: "24sp"
+        halign: "center"
+        valign: "middle"
+        text_size: self.width, None     
+
+MainLayout:
+    orientation: "vertical"
+    padding: 24
+    spacing: 16
+    
+    OutputView:
+    	margin: 2
+
+    Button:
+        text: "Open Image"
+        size_hint_y: None
+        height: "48dp"
+        on_release: app.on_open_press()
+        
+        
