@@ -19,18 +19,43 @@
         valign: "middle"
         text_size: self.width, None     
 
-MainLayout:
-    orientation: "vertical"
+<FilePickerView>:
+    orientation: "horizontal"
     padding: 24
     spacing: 16
-    
-    OutputView:
-    	margin: 2
+
+    TextInput:
+        id: file_path
+        text: root.file_path
+        readonly: True
+        multiine: False
+        # size_hint_y: None
+        # size_hint_x: 0.8
 
     Button:
         text: "Open Image"
-        size_hint_y: None
+        # size_hint_y: None
+        # size_hint_x: 0.8
         height: "48dp"
         on_release: app.on_open_press()
+
+MainLayout:
+    orientation: "vertical"
+    padding: 8
+    spacing: 16
+    
+    OutputView:
+        id: output_view
+    	margin: 2
+
+    FilePickerView:
+        id: file_picker_view
+        size_hint_y: None
+        margin: 2
         
+    Button:
+        text: "Start Checking"
+        size_hint_y: None
+        margin: 2
+        on_release: app.check_shutter_count()
         
