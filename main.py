@@ -1,8 +1,7 @@
 from kivy.app import App
 from kivy.lang import Builder
 from kivy.uix.boxlayout import BoxLayout
-from kivy.app import StringProperty
-from kivy.utils import platform
+from kivy.properties import StringProperty
 
 from kivy.uix.popup import Popup
 from kivy.uix.button import Button
@@ -25,7 +24,41 @@ class MainLayout(BoxLayout):
 class ShutterActApp(App):
     def build(self):
         root = Builder.load_file("main.kv")
+        self.output_view = root.ids.output_view
         return root
+
+    def show_popup(self, title, message):
+        content = BoxLayout(
+            orientation='vertical',
+            padding=16,
+            spacing=12,
+        )
+        message_label = Label(
+            text=message,
+            halign='center',
+            valign='middle',
+        )
+        message_label.bind(
+            size=lambda label, size: setattr(
+                label, 'text_size', (size[0], None)
+            )
+        )
+        content.add_widget(message_label)
+
+        popup = Popup(
+            title=title,
+            content=content,
+            size_hint=(0.8, 0.45),
+            auto_dismiss=False,
+        )
+        ok_button = Button(
+            text="OK",
+            size_hint_y=None,
+            height="48dp",
+        )
+        ok_button.bind(on_release=popup.dismiss)
+        content.add_widget(ok_button)
+        popup.open()
         
     def on_open_press(self, *args):
         filechooser.open_file(
@@ -63,28 +96,19 @@ class ShutterActApp(App):
 
             camera_model = tags.get('Image Model', 'Unknown Camera')
 
-            if count:
+            if count is not None:
                 self.output_view.model_name = str(camera_model)
                 self.output_view.shutter_output = str(count)
             else:
-                Popup(title="Shutter Count Not Found",
-                      content=BoxLayout(orientation='vertical', children=[
-                          BoxLayout(size_hint_y=None, height=40, children=[
-                              Label(text="Shutter count not found in EXIF data."),
-                          ]),
-                          Button(text="OK", size_hint_y=None, height=40, on_release=lambda x: popup.dismiss())
-                      ])).open()
+                self.show_popup(
+                    "Shutter Count Not Found",
+                    "Shutter count not found in EXIF data.",
+                )
                 self.output_view.model_name = str(camera_model)
                 self.output_view.shutter_output = "Shutter count not found"
 
         except Exception as e:
-            Popup(title="Error!",
-                content=BoxLayout(orientation='vertical', children=[
-                    BoxLayout(size_hint_y=None, height=40, children=[
-                        Label(text=f"Error reading file:\n{str(e)}"),
-                    ]),
-                    Button(text="OK", size_hint_y=None, height=40, on_release=lambda x: popup.dismiss())
-                ])).open()
+            self.show_popup("Error!", f"Error reading file:\n{str(e)}")
     
     def on_selection_image(self, selection):
         if selection:
